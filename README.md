@@ -16,6 +16,54 @@ npm test          # 32 unit tests, no dependencies
 
 ---
 
+## Deploying to Vercel
+
+The site is a committed static file, so there is nothing to build on deploy.
+Import the repo at [vercel.com/new](https://vercel.com/new) and accept the
+defaults — `vercel.json` already sets everything:
+
+```json
+"buildCommand": ""      // nothing to build; index.html is complete
+"outputDirectory": "."  // serve the repo root
+"cleanUrls": true
+```
+
+If Vercel's import screen asks for a framework, choose **Other**. It should not
+run `npm run build`; the empty `buildCommand` tells it not to.
+
+`.vercelignore` keeps everything that isn't the site off the deployment, so only
+these seven files are served:
+
+```
+index.html               the page
+embed-snippet.html       the paste-ready fragment
+dist/ora-dues-widget.js  the script, for the script-tag route
+assets/ora-logo.png      the logo, for the script-tag route
+vercel.json  .vercelignore  .gitignore
+```
+
+The handoff notes, the two Excel workbooks, the source and the tests all stay
+off the public site.
+
+**Two things to decide when you deploy:**
+
+1. **Indexing.** The page carries `<meta name="robots" content="noindex">`. That
+   is the safer default when the same sheet is also embedded in a page on
+   oregonresource.org — otherwise the Vercel URL and your own page compete in
+   search results for the same content. If you'd rather the standalone URL be
+   findable, delete that one line from the `buildPage` template in
+   `scripts/build.mjs` and rebuild.
+2. **Framing.** No `X-Frame-Options` or `frame-ancestors` header is set, on
+   purpose: iframing the page from oregonresource.org is a supported route (see
+   below). If you decide never to iframe it, adding
+   `X-Frame-Options: SAMEORIGIN` to the `headers` block in `vercel.json` costs
+   nothing.
+
+Redeploying after a change: `npm run build`, `npm test`, commit, push. Vercel
+picks it up from the branch you connected.
+
+---
+
 ## Taking it and using it
 
 **`index.html` is the page.** One file, 79 kB, nothing external — the script and
@@ -139,12 +187,30 @@ playwright install chromium`):
 npm run test:browser
 ```
 
-`test/browser/drive.mjs` walks all six steps, both membership types, the
-validation gates, the receipt, the mailto export and the mobile layout — 88
-assertions, with the on-screen figures checked against `src/dues.js` rather
-than against hardcoded numbers. `test/browser/a11y.mjs` covers the keyboard
-and screen-reader behaviour (22 assertions). Pass a directory to `drive.mjs`
-to save screenshots.
+Three suites:
+
+- **`drive.mjs`** — walks all six steps, both membership types, every validation
+  gate, the receipt, the mailto export, printing and the mobile layout (95
+  assertions). On-screen figures are checked against `src/dues.js` rather than
+  against hardcoded numbers, so the UI is verified against the math.
+- **`a11y.mjs`** — keyboard and assistive-technology behaviour: arrow keys
+  within radio groups, Space on checkboxes, fieldset grouping, labelled inputs,
+  the live region's debounce, focus movement on navigation, hit-target sizes
+  (22 assertions).
+- **`hostile.mjs`** — pastes the generated snippet into a page with deliberately
+  hostile theme CSS (`*` rules at `!important`, form controls reset to nothing,
+  everything forced inline) and asserts every sampled element computes
+  *identically* to the same widget on a blank page, then completes a sheet in
+  it (16 assertions).
+
+That last one exists because of a real bug it caught: a shadow root blocks the
+host page's selectors but **not inheritance**. A theme rule matching the host
+element — a bare `*` with `!important` is enough — sets inherited properties
+that pass straight through the boundary, and `:host` declarations lose that
+fight. Base typography is now pinned on a wrapper *inside* the shadow tree,
+where the host page cannot reach it at all.
+
+Pass a directory to any of them to save screenshots.
 
 ---
 
@@ -274,6 +340,7 @@ The prototype was desktop-only. Two breakpoints now:
 | `test/*.test.mjs` | Unit tests (`npm test`). |
 | `test/browser/` | Browser walkthrough and a11y checks (needs Playwright). |
 | `examples/wordpress-shortcode.php` | Optional `[ora_dues_sheet]` shortcode. |
+| `vercel.json` · `.vercelignore` | Deploy config: no build step, and only the site files are served. |
 | `design/HANDOFF.md` | The original handoff spec. |
 | `design/Dues Calculation Widget.dc.html` | The original prototype, for reference. |
 | `design/colors_and_type.css` | The ORA design system's token stylesheet. |

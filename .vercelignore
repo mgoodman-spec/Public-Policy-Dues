@@ -1,0 +1,14 @@
+# Everything that is source or reference rather than part of the deployed site.
+# The site is index.html plus the two files the script-tag embed route needs.
+
+src/
+scripts/
+test/
+design/
+source_sheets/
+examples/
+assets/ora-logo-lockup.png
+README.md
+package.json
+package-lock.json
+node_modules/
