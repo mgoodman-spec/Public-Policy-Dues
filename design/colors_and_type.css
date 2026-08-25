@@ -1,0 +1,363 @@
+/* ============================================================
+   ORA / NW Conference — Colors & Type
+   All colors verified against logo pixel samples.
+   Type scale optimized for WCAG 2.2 AA accessibility.
+   ============================================================ */
+
+/* ---------- Fonts ---------- */
+/* Calibri — the ORA brand font. Loaded locally from /fonts.
+   Falls back to system Calibri if installed, then Carlito
+   (metric-compatible open-source substitute), then system sans.
+*/
+
+@font-face {
+  font-family: 'Calibri';
+  src: url('fonts/calibri-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Calibri';
+  src: url('fonts/calibri-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Calibri';
+  src: url('fonts/calibri-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Calibri';
+  src: url('fonts/calibri-bold-italic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+/* Map 600 (semibold) to the bold file — Calibri has no dedicated semibold. */
+@font-face {
+  font-family: 'Calibri';
+  src: url('fonts/calibri-bold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ============================================================
+     BRAND COLORS — pulled from the ORA logo
+     ============================================================ */
+
+  /* Core brand palette */
+  --ora-orange: #F89A1C;          /* Oregon-orange: primary accent, CTAs, highlights */
+  --ora-orange-deep: #D97706;     /* hover/pressed state for orange */
+  --ora-orange-soft: #FFE3B8;     /* tinted surfaces, orange backgrounds */
+
+  --ora-blue: #3060A0;            /* Muted conference blue — PRIMARY brand color, body logo */
+  --ora-blue-deep: #1F3F6E;       /* hover/pressed, dark surfaces, headlines on light bg */
+  --ora-blue-soft: #DCE6F3;       /* tinted surfaces, selected states */
+
+  --ora-gold: #FADD8D;            /* Brite gold: soft highlights, tags, banners */
+  --ora-gold-deep: #E8B947;       /* hover on gold, used on light bg for contrast */
+  --ora-gold-soft: #FDF4DA;       /* gentle gold washes */
+
+  --ora-moss: #949337;            /* Turtle moss: secondary accent, success-adjacent */
+  --ora-moss-deep: #6D6D1E;       /* hover on moss */
+  --ora-moss-soft: #E8E7C2;       /* tinted surfaces */
+
+  --ora-white: #FFFFFF;
+  --ora-off-white: #FDFBF6;       /* subtle warm paper — default page bg */
+
+  /* ============================================================
+     NEUTRAL SCALE — warm-leaning grays to harmonize with cream/gold
+     ============================================================ */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FAF8F3;
+  --neutral-100: #F2EEE5;
+  --neutral-200: #E6E1D4;
+  --neutral-300: #CFC9B8;
+  --neutral-400: #A9A393;
+  --neutral-500: #7A7464;
+  --neutral-600: #55513F;
+  --neutral-700: #3A3728;
+  --neutral-800: #262418;
+  --neutral-900: #16150E;
+
+  /* ============================================================
+     SEMANTIC — foreground / background / border
+     ============================================================ */
+  --fg-1: var(--neutral-900);     /* primary text */
+  --fg-2: var(--neutral-700);     /* secondary text */
+  --fg-3: var(--neutral-500);     /* muted/metadata */
+  --fg-on-brand: #FFFFFF;         /* text on blue/orange/moss */
+  --fg-link: var(--ora-blue);
+  --fg-link-hover: var(--ora-blue-deep);
+
+  --bg-1: var(--ora-off-white);   /* page background */
+  --bg-2: #FFFFFF;                /* elevated surfaces, cards */
+  --bg-3: var(--neutral-100);     /* sunken / inset */
+  --bg-brand: var(--ora-blue);    /* blue banner bg */
+  --bg-brand-soft: var(--ora-blue-soft);
+
+  --border-1: var(--neutral-200); /* default border */
+  --border-2: var(--neutral-300); /* stronger border */
+  --border-focus: var(--ora-orange); /* focus ring — orange for visibility */
+
+  /* ============================================================
+     STATE COLORS — tuned to harmonize with the brand
+     ============================================================ */
+  --success:    #5B8A3A;          /* moss-leaning green, WCAG AA on white */
+  --success-bg: #EAF3DC;
+  --warning:    #D97706;          /* uses brand orange-deep */
+  --warning-bg: #FFE3B8;
+  --danger:     #B4332A;          /* warm red, complements palette */
+  --danger-bg:  #F8DDD9;
+  --info:       var(--ora-blue);
+  --info-bg:    var(--ora-blue-soft);
+
+  /* ============================================================
+     TYPOGRAPHY
+     ============================================================ */
+  --font-sans: Calibri, 'Carlito', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-display: Calibri, 'Carlito', -apple-system, system-ui, sans-serif;
+  --font-num: Calibri, 'Carlito', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type scale — minimum 16px body for AA. Base unit 1rem = 16px. */
+  --fs-12: 0.75rem;    /* 12px — tags, legal, metadata. Avoid for body. */
+  --fs-14: 0.875rem;   /* 14px — supporting text on dense surfaces */
+  --fs-16: 1rem;       /* 16px — default body (AA minimum) */
+  --fs-18: 1.125rem;   /* 18px — comfortable body, preferred for long reads */
+  --fs-20: 1.25rem;    /* 20px — emphasized body, card titles */
+  --fs-24: 1.5rem;     /* 24px — h4, small headings */
+  --fs-30: 1.875rem;   /* 30px — h3 */
+  --fs-36: 2.25rem;    /* 36px — h2 */
+  --fs-48: 3rem;       /* 48px — h1 */
+  --fs-60: 3.75rem;    /* 60px — display */
+
+  /* Weights — 400/600/700 only (Source Sans 3). */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Line heights — generous for readability */
+  --lh-tight: 1.15;     /* display, big headings */
+  --lh-snug: 1.3;       /* h3 / h4 */
+  --lh-normal: 1.5;     /* body */
+  --lh-relaxed: 1.65;   /* long-form body */
+
+  /* Letter spacing */
+  --ls-tight: -0.015em;  /* big headings */
+  --ls-normal: 0;
+  --ls-wide: 0.04em;     /* small caps / eyebrows */
+
+  /* ============================================================
+     SPACING — 4px base, consistent scale
+     ============================================================ */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* ============================================================
+     RADII — moderate rounding; rectangles + soft corners, no pills
+     except for tags and buttons
+     ============================================================ */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;   /* default */
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 9999px;
+
+  /* ============================================================
+     SHADOWS — soft, warm, layered. Never pure black.
+     ============================================================ */
+  --shadow-xs: 0 1px 2px rgba(31, 63, 110, 0.06);
+  --shadow-sm: 0 2px 4px rgba(31, 63, 110, 0.08), 0 1px 2px rgba(31, 63, 110, 0.06);
+  --shadow-md: 0 6px 16px rgba(31, 63, 110, 0.10), 0 2px 4px rgba(31, 63, 110, 0.06);
+  --shadow-lg: 0 16px 36px rgba(31, 63, 110, 0.14), 0 4px 8px rgba(31, 63, 110, 0.08);
+  --shadow-inset: inset 0 1px 2px rgba(31, 63, 110, 0.08);
+
+  /* Focus ring — high-contrast orange, 3px, for keyboard nav */
+  --focus-ring: 0 0 0 3px rgba(248, 154, 28, 0.45), 0 0 0 1px var(--ora-orange);
+
+  /* ============================================================
+     MOTION — gentle, never flashy; respects reduced-motion
+     ============================================================ */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1200px;
+
+  /* Minimum hit target — WCAG 2.2 AA requires 24×24, we use 44 */
+  --hit-target: 44px;
+}
+
+/* ============================================================
+   SEMANTIC TYPE STYLES — use these, not raw tokens, in UI
+   ============================================================ */
+
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-60);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  color: var(--fg-1);
+}
+
+.t-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-48);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
+  color: var(--fg-1);
+}
+
+.t-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-36);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--ls-tight);
+  color: var(--fg-1);
+}
+
+.t-h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-30);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--fg-1);
+}
+
+.t-h4 {
+  font-family: var(--font-display);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--fg-1);
+}
+
+.t-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--fg-1);
+}
+
+.t-body-lg {
+  font-family: var(--font-sans);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-relaxed);
+  color: var(--fg-1);
+}
+
+.t-body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color: var(--fg-1);
+}
+
+.t-body-sm {
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color: var(--fg-2);
+}
+
+.t-meta {
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color: var(--fg-3);
+}
+
+.t-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-normal);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--ora-blue);
+}
+
+.t-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+
+/* ============================================================
+   GLOBAL RESETS & BASE DEFAULTS
+   ============================================================ */
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--fg-1);
+  background: var(--bg-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body { margin: 0; line-height: var(--lh-normal); }
+
+h1 { font: var(--fw-bold) var(--fs-48)/var(--lh-tight) var(--font-display); letter-spacing: var(--ls-tight); margin: 0; }
+h2 { font: var(--fw-bold) var(--fs-36)/var(--lh-snug) var(--font-display); letter-spacing: var(--ls-tight); margin: 0; }
+h3 { font: var(--fw-semibold) var(--fs-30)/var(--lh-snug) var(--font-display); margin: 0; }
+h4 { font: var(--fw-semibold) var(--fs-24)/var(--lh-snug) var(--font-display); margin: 0; }
+p  { font-size: var(--fs-16); line-height: var(--lh-normal); margin: 0; text-wrap: pretty; }
+
+a {
+  color: var(--fg-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+}
+a:hover { color: var(--fg-link-hover); text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-sm);
+}
+
+/* Respect reduced-motion — disability-services audience */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

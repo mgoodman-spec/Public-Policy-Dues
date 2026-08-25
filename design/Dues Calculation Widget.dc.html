@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; background: #FDFBF6; font-family: Calibri, Carlito, "Segoe UI", sans-serif; color: #16150E; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #3060A0; }
+  a:hover { color: #1F3F6E; }
+  input, select, textarea, button { font-family: inherit; font-size: inherit; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid #F89A1C; outline-offset: 1px; }
+  @media print {
+    body { background: #fff; }
+    .noprint { display: none !important; }
+    .printonly { display: block !important; }
+  }
+</style>
+</helmet>
+
+<div style="max-width: 940px; margin: 0 auto; padding: 24px 16px 64px">
+
+  <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #E6E1D4">
+    <img src="assets/ora-logo.png" alt="Oregon Resource Association" style="width: 64px; height: 64px; object-fit: contain" />
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #7A7464; font-weight: 700">Oregon Resource Association</div>
+      <div style="font-size: 24px; font-weight: 700; color: #3060A0; line-height: 1.2">{{ fiscalYear }} dues calculation sheet</div>
+    </div>
+  </div>
+
+  <sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+  <div class="noprint">
+
+    <div style="display: flex; gap: 6px; margin: 24px 0 8px; flex-wrap: wrap">
+      <sc-for list="{{ stepPills }}" as="p" hint-placeholder-count="6">
+        <div style="flex: 1 1 120px; min-width: 110px; display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 5px; border-radius: 999px; background: {{ p.bar }}"></div>
+          <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ p.fg }}">{{ p.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; margin-top: 20px">
+
+      <div style="background: #FFFFFF; border: 1px solid #E6E1D4; border-radius: 10px; box-shadow: 0 1px 2px rgba(31,63,110,0.06); padding: 24px">
+
+        <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Organization info</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">Tell us who this sheet is for. We use your membership type to pick the right dues formula.</p>
+            </div>
+
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 14px; font-weight: 700; color: #3A3728">Agency name</span>
+              <input value="{{ agencyName }}" onChange="{{ onAgencyName }}" placeholder="Your organization's legal name" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px; color: #16150E" />
+            </label>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 14px; font-weight: 700; color: #3A3728">Membership type</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <button onClick="{{ onTypeNonprofit }}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                  <span style="flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{ isNonprofit }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                  </span>
+                  <span style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="font-size: 16px; font-weight: 700; color: #16150E">Non-profit</span>
+                    <span style="font-size: 13px; color: #7A7464">$750 minimum</span>
+                  </span>
+                </button>
+                <button onClick="{{ onTypeForProfit }}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                  <span style="flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{ isForProfit }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                  </span>
+                  <span style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="font-size: 16px; font-weight: 700; color: #16150E">For-profit</span>
+                    <span style="font-size: 13px; color: #7A7464">$1,500 minimum, pays 75%</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <label style="display: flex; flex-direction: column; gap: 6px; grid-column: span 2">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Street address</span>
+                <input value="{{ address }}" onChange="{{ onAddress }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">City</span>
+                <input value="{{ city }}" onChange="{{ onCity }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+                <label style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 14px; font-weight: 700; color: #3A3728">State</span>
+                  <input value="{{ state }}" onChange="{{ onState }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 14px; font-weight: 700; color: #3A3728">ZIP</span>
+                  <input value="{{ zip }}" onChange="{{ onZip }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s2 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Contact person</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">Who should we reach out to about this sheet? We'll send the completed copy here too.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Full name</span>
+                <input value="{{ contactName }}" onChange="{{ onContactName }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Title</span>
+                <input value="{{ contactTitle }}" onChange="{{ onContactTitle }}" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Email</span>
+                <input value="{{ contactEmail }}" onChange="{{ onContactEmail }}" placeholder="name@agency.org" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Phone</span>
+                <input value="{{ contactPhone }}" onChange="{{ onContactPhone }}" placeholder="(555) 555-5555" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px; grid-column: span 2">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Billing or accounts payable email <span style="font-weight: 400; color: #7A7464">— optional</span></span>
+                <input value="{{ billingEmail }}" onChange="{{ onBillingEmail }}" placeholder="ap@agency.org" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s3 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Revenue by service element</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">Enter the total annual revenue your organization received from state contracts during the 2025-26 fiscal year. Leave a line blank if it doesn't apply.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{ revRows }}" as="row" hint-placeholder-count="12">
+                <div style="display: grid; grid-template-columns: 68px minmax(0, 1fr) 170px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #F2EEE5">
+                  <span style="font-size: 13px; font-weight: 700; color: #3060A0; letter-spacing: 0.02em">{{ row.code }}</span>
+                  <span style="font-size: 15px; color: #3A3728; line-height: 1.35">{{ row.label }}</span>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <span style="font-size: 16px; color: #7A7464">$</span>
+                    <input value="{{ row.value }}" onChange="{{ row.onChange }}" inputmode="numeric" placeholder="0" style="width: 100%; height: 44px; padding: 0 10px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px; text-align: right" />
+                  </div>
+                </div>
+              </sc-for>
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0 0">
+                <span style="font-size: 16px; font-weight: 700; color: #16150E">Total all funding sources</span>
+                <span style="font-size: 24px; font-weight: 700; color: #3060A0">{{ totalRevenueFmt }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s4 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Employee and client counts</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">These don't change your dues. They help us plan trainings, cadres, and advocacy.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Total employees</span>
+                <input value="{{ employees }}" onChange="{{ onEmployees }}" inputmode="numeric" placeholder="0" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Direct Support Professionals (DSPs)</span>
+                <input value="{{ dsps }}" onChange="{{ onDsps }}" inputmode="numeric" placeholder="0" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">People supported</span>
+                <input value="{{ peopleSupported }}" onChange="{{ onPeopleSupported }}" inputmode="numeric" placeholder="0" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Sites or locations</span>
+                <input value="{{ sites }}" onChange="{{ onSites }}" inputmode="numeric" placeholder="0" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 6px; grid-column: span 2">
+                <span style="font-size: 14px; font-weight: 700; color: #3A3728">Counties you serve <span style="font-weight: 400; color: #7A7464">— optional</span></span>
+                <input value="{{ counties }}" onChange="{{ onCounties }}" placeholder="Multnomah, Washington, Clackamas" style="height: 44px; padding: 0 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px" />
+              </label>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s5 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Cadres and payment</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">Add any cadre memberships, then tell us how you'd like to pay.</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Cadre memberships — $300 each</span>
+              <button onClick="{{ onCadreLeadership }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center; color: #F89A1C; font-size: 15px; font-weight: 700">
+                  <sc-if value="{{ cadreLeadership }}" hint-placeholder-val="{{ true }}"><span>✓</span></sc-if>
+                </span>
+                <span style="font-size: 16px; color: #16150E">Leadership cadre — executive, managers, and emerging leaders</span>
+              </button>
+              <button onClick="{{ onCadreHR }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center; color: #F89A1C; font-size: 15px; font-weight: 700">
+                  <sc-if value="{{ cadreHR }}" hint-placeholder-val="{{ true }}"><span>✓</span></sc-if>
+                </span>
+                <span style="font-size: 16px; color: #16150E">HR cadre</span>
+              </button>
+              <button onClick="{{ onCadreNurse }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center; color: #F89A1C; font-size: 15px; font-weight: 700">
+                  <sc-if value="{{ cadreNurse }}" hint-placeholder-val="{{ true }}"><span>✓</span></sc-if>
+                </span>
+                <span style="font-size: 16px; color: #16150E">Nurse cadre</span>
+              </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Payment schedule</span>
+              <button onClick="{{ onScheduleAnnual }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 52px; padding: 12px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{ isAnnual }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 16px; font-weight: 700; color: #16150E">Pay in full</span>
+                  <span style="font-size: 14px; color: #7A7464">Pay by {{ discountDeadline }} to claim the 2% discount — {{ earlyTotalFmt }}</span>
+                </span>
+              </button>
+              <button onClick="{{ onScheduleQuarterly }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 52px; padding: 12px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{ isQuarterly }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 16px; font-weight: 700; color: #16150E">Pay quarterly</span>
+                  <span style="font-size: 14px; color: #7A7464">Four installments of {{ quarterlyFmt }} — August, November, February, and May</span>
+                </span>
+              </button>
+              <button onClick="{{ onScheduleMonthly }}" style="display: flex; align-items: flex-start; gap: 12px; min-height: 52px; padding: 12px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                <span style="flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{ isMonthly }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 16px; font-weight: 700; color: #16150E">Pay monthly</span>
+                  <span style="font-size: 14px; color: #7A7464">Twelve installments of {{ monthlyFmt }} — beginning August 31, 2026</span>
+                </span>
+              </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Payment method</span>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+                <sc-for list="{{ methodRows }}" as="m" hint-placeholder-count="4">
+                  <button onClick="{{ m.onClick }}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+                    <span style="flex: none; width: 20px; height: 20px; border-radius: 999px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center">
+                      <sc-if value="{{ m.on }}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 999px; background: #F89A1C; display: block"></span></sc-if>
+                    </span>
+                    <span style="font-size: 16px; color: #16150E">{{ m.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <p style="margin: 4px 0 0; padding: 12px 14px; background: #DCE6F3; border-radius: 6px; font-size: 15px; line-height: 1.5; color: #3A3728">An ORA staff member will review your completed sheet and email you an invoice — no payment is due today.</p>
+            </div>
+
+            <label style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 14px; font-weight: 700; color: #3A3728">Notes for the ORA team <span style="font-weight: 400; color: #7A7464">— optional</span></span>
+              <textarea value="{{ notes }}" onChange="{{ onNotes }}" rows="3" placeholder="Anything we should know about this year's numbers?" style="padding: 10px 12px; border: 1px solid #CFC9B8; border-radius: 6px; background: #fff; font-size: 16px; line-height: 1.5; resize: vertical"></textarea>
+            </label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ s6 }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #16150E">Review and submit</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #7A7464">Check everything over. On the next screen you'll email your finished sheet to the ORA team and keep a copy for your records.</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{ summaryRows }}" as="r" hint-placeholder-count="8">
+                <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-bottom: 1px solid #F2EEE5">
+                  <span style="font-size: 14px; font-weight: 700; color: #7A7464">{{ r.k }}</span>
+                  <span style="font-size: 16px; color: #16150E">{{ r.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="background: #FDFBF6; border: 1px solid #E6E1D4; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Dues breakdown</span>
+              <sc-for list="{{ breakdown }}" as="b" hint-placeholder-count="6">
+                <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline">
+                  <span style="font-size: 15px; color: #3A3728; line-height: 1.4">{{ b.label }}</span>
+                  <span style="font-size: 15px; font-weight: 700; color: #16150E; white-space: nowrap">{{ b.amount }}</span>
+                </div>
+              </sc-for>
+              <div style="height: 1px; background: #E6E1D4; margin: 6px 0"></div>
+              <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline">
+                <span style="font-size: 18px; font-weight: 700; color: #16150E">Total dues to pay</span>
+                <span style="font-size: 28px; font-weight: 700; color: #3060A0">{{ totalDuesFmt }}</span>
+              </div>
+            </div>
+
+            <button onClick="{{ onCertify }}" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; text-align: left; border: 1px solid #CFC9B8; border-radius: 10px; background: #fff; cursor: pointer">
+              <span style="flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid #3060A0; display: flex; align-items: center; justify-content: center; color: #F89A1C; font-size: 15px; font-weight: 700">
+                <sc-if value="{{ certified }}" hint-placeholder-val="{{ true }}"><span>✓</span></sc-if>
+              </span>
+              <span style="font-size: 15px; line-height: 1.5; color: #16150E">I certify that these revenue figures are accurate to the best of my knowledge, and I'm authorized to submit them on behalf of my organization.</span>
+            </button>
+
+            <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 12px 14px; border-radius: 6px; background: #F8DDD9; border: 1px solid #B4332A; font-size: 15px; color: #B4332A">{{ error }}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #F2EEE5">
+          <sc-if value="{{ canGoBack }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ onBack }}" style="min-height: 44px; padding: 0 20px; border: 1px solid #3060A0; border-radius: 999px; background: #fff; color: #3060A0; font-size: 16px; font-weight: 700; cursor: pointer">Back</button>
+          </sc-if>
+          <sc-if value="{{ atStart }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; color: #7A7464">Step {{ stepNumber }} of 6</span>
+          </sc-if>
+          <sc-if value="{{ showNext }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ onNext }}" style="min-height: 44px; padding: 0 24px; border: none; border-radius: 999px; background: #3060A0; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(31,63,110,0.16)" style-hover="background: #1F3F6E">Continue</button>
+          </sc-if>
+          <sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onSubmit }}" style="min-height: 44px; padding: 0 24px; border: none; border-radius: 999px; background: #F89A1C; color: #16150E; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(31,63,110,0.16)" style-hover="background: #D97706">Finish and review</button>
+          </sc-if>
+        </div>
+      </div>
+
+      <div style="position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px">
+        <div style="background: #3060A0; border-radius: 10px; padding: 20px; color: #fff; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; opacity: 0.85">Your dues so far</span>
+          <span style="font-size: 34px; font-weight: 700; line-height: 1.1">{{ totalDuesFmt }}</span>
+          <span style="font-size: 14px; line-height: 1.45; opacity: 0.9">{{ tierLabel }}</span>
+          <div style="height: 1px; background: rgba(255,255,255,0.25); margin: 10px 0"></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px">
+            <span style="opacity: 0.9">Reported revenue</span>
+            <span style="font-weight: 700">{{ totalRevenueFmt }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 4px">
+            <span style="opacity: 0.9">If paid early</span>
+            <span style="font-weight: 700">{{ earlyTotalFmt }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 4px">
+            <span style="opacity: 0.9">Quarterly — 4 payments</span>
+            <span style="font-weight: 700">{{ quarterlyFmt }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 4px">
+            <span style="opacity: 0.9">Monthly — 12 payments</span>
+            <span style="font-weight: 700">{{ monthlyFmt }}</span>
+          </div>
+        </div>
+        <div style="background: #fff; border: 1px solid #E6E1D4; border-radius: 10px; padding: 16px; font-size: 14px; line-height: 1.5; color: #3A3728">
+          <strong style="display: block; margin-bottom: 4px; color: #16150E">Questions?</strong>
+          Contact Marcos Goodman at <a href="tel:9714460278" style="color: #3060A0">(971) 446-0278</a> or <a href="mailto:Mgoodman@oregonresource.org" style="color: #3060A0">Mgoodman@oregonresource.org</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+  <div style="margin-top: 28px; display: flex; flex-direction: column; gap: 24px">
+
+    <div class="noprint" style="background: #FFE3B8; border: 1px solid #D97706; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 20px; font-weight: 700; color: #16150E">One last step — send us your sheet.</span>
+      <span style="font-size: 16px; line-height: 1.55; color: #3A3728">Your sheet is complete and shown below. Tap <strong>email my sheet to ORA</strong> to open a pre-filled message addressed to {{ recipientLine }}, with a copy to you — then hit send in your mail app. We haven't received anything until you do.</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px">
+        <a href="{{ mailtoHref }}" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border: none; border-radius: 999px; background: #3060A0; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none">Email my sheet to ORA</a>
+        <button onClick="{{ onPrint }}" style="min-height: 44px; padding: 0 20px; border: 1px solid #3060A0; border-radius: 999px; background: #fff; color: #3060A0; font-size: 16px; font-weight: 700; cursor: pointer">Print or save as PDF</button>
+        <button onClick="{{ onCopy }}" style="min-height: 44px; padding: 0 20px; border: 1px solid #CFC9B8; border-radius: 999px; background: #fff; color: #3A3728; font-size: 16px; font-weight: 700; cursor: pointer">{{ copyLabel }}</button>
+        <button onClick="{{ onRestart }}" style="min-height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: transparent; color: #7A7464; font-size: 16px; font-weight: 700; cursor: pointer">Start another sheet</button>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #E6E1D4; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 22px; font-weight: 700; color: #3060A0">{{ agencyNameDisplay }}</span>
+        <span style="font-size: 15px; color: #7A7464">{{ fiscalYear }} dues calculation sheet · completed {{ submittedAt }}</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{ summaryRows }}" as="r" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; padding: 7px 0; border-bottom: 1px solid #F2EEE5">
+            <span style="font-size: 14px; font-weight: 700; color: #7A7464">{{ r.k }}</span>
+            <span style="font-size: 16px; color: #16150E">{{ r.v }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Revenue by service element</span>
+        <sc-for list="{{ reportedRows }}" as="row" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 68px minmax(0, 1fr) 140px; gap: 12px; padding: 6px 0; border-bottom: 1px solid #F2EEE5">
+            <span style="font-size: 13px; font-weight: 700; color: #3060A0">{{ row.code }}</span>
+            <span style="font-size: 15px; color: #3A3728">{{ row.label }}</span>
+            <span style="font-size: 15px; color: #16150E; text-align: right; font-weight: 700">{{ row.amount }}</span>
+          </div>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; padding-top: 10px">
+          <span style="font-size: 16px; font-weight: 700; color: #16150E">Total all funding sources</span>
+          <span style="font-size: 18px; font-weight: 700; color: #3060A0">{{ totalRevenueFmt }}</span>
+        </div>
+      </div>
+
+      <div style="background: #FDFBF6; border: 1px solid #E6E1D4; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">Dues breakdown</span>
+        <sc-for list="{{ breakdown }}" as="b" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline">
+            <span style="font-size: 15px; color: #3A3728; line-height: 1.4">{{ b.label }}</span>
+            <span style="font-size: 15px; font-weight: 700; color: #16150E; white-space: nowrap">{{ b.amount }}</span>
+          </div>
+        </sc-for>
+        <div style="height: 1px; background: #E6E1D4; margin: 6px 0"></div>
+        <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline">
+          <span style="font-size: 18px; font-weight: 700; color: #16150E">Total dues to pay</span>
+          <span style="font-size: 28px; font-weight: 700; color: #3060A0">{{ totalDuesFmt }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline">
+          <span style="font-size: 15px; color: #3A3728">Paid in full by {{ discountDeadline }} — 2% discount</span>
+          <span style="font-size: 15px; font-weight: 700; color: #949337">{{ earlyTotalFmt }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #7A7464">{{ installmentsTitle }}</span>
+        <sc-for list="{{ installments }}" as="q" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid #F2EEE5">
+            <span style="font-size: 15px; color: #3A3728">{{ q.label }}</span>
+            <span style="font-size: 15px; font-weight: 700; color: #16150E">{{ q.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <p style="margin: 0; padding: 12px 14px; background: #DCE6F3; border-radius: 6px; font-size: 15px; line-height: 1.5; color: #3A3728">An ORA staff member will review this sheet and email your invoice. No payment is due until you receive it.</p>
+
+      <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #7A7464">To maintain all benefits of ORA membership, members are expected to pay their dues in a timely fashion. If a member fails to pay or falls behind in monthly or quarterly installments, they may lose ORA membership benefits.</p>
+    </div>
+  </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;fiscalYear&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;2026-27&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;discountDeadline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;August 31, 2026&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;recipients&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Mgoodman@oregonresource.org, cjeppesen@oregonresource.org, dedwards@oregonresource.org&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const NP_ROWS = [
+  ["DD 45", "Nursing Facility Specialized Services"],
+  ["DD 49", "Comprehensive In-Home Support"],
+  ["DD 50", "Residential Services"],
+  ["DD 51", "Supported Living Services"],
+  ["DD 54", "Employment & Community Inclusion Services"],
+  ["DD 142", "Residential, Children"],
+  ["DD 143", "Children in Proctor Care"],
+  ["DD 145", "Children's II Services"],
+  ["DD 149", "Brokerage Client Services"],
+  ["DD 150", "Family Support Services"],
+  ["DD 151", "In Home Support for Children"],
+  ["VR", "Employment Services for Adults with DD — through VR"]
+];
+const FP_ROWS = NP_ROWS.filter(r => r[0] !== "DD 45" && r[0] !== "DD 143");
+const METHODS = ["Check", "ACH or bank transfer", "Credit card"];
+const MONTHLY_DATES = ["August 31, 2026","September 30, 2026","October 31, 2026","November 30, 2026","December 31, 2026","January 31, 2027","February 28, 2027","March 31, 2027","April 30, 2027","May 31, 2027","June 30, 2027","July 31, 2027"];
+const QUARTERLY_DATES = ["August 31, 2026","November 30, 2026","February 28, 2027","May 31, 2027"];
+const TEXT_FIELDS = ["agencyName","address","city","state","zip","contactName","contactTitle","contactEmail","contactPhone","billingEmail","employees","dsps","peopleSupported","sites","counties","notes"];
+
+function r2(n) { return Math.round(n * 100) / 100; }
+function money(n) {
+  return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function digits(s) { return Number(String(s == null ? "" : s).replace(/[^0-9.]/g, "")) || 0; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+class Component extends DCLogic {
+  state = {
+    step: 1,
+    submitted: false,
+    submittedAt: "",
+    certified: false,
+    error: "",
+    copyLabel: "Copy as text",
+    orgType: "Non-profit",
+    schedule: "Pay in full",
+    method: "Check",
+    cadreLeadership: false,
+    cadreHR: false,
+    cadreNurse: false,
+    rev: {},
+    f: TEXT_FIELDS.reduce((o, k) => { o[k] = ""; return o; }, {})
+  };
+
+  rows() { return this.state.orgType === "For-profit" ? FP_ROWS : NP_ROWS; }
+
+  calc() {
+    const total = this.rows().reduce((s, r) => s + digits(this.state.rev[r[0]]), 0);
+    const np = this.state.orgType !== "For-profit";
+    const base = np ? 750 : 1500;
+    const t1 = total < Math.ceil(base / 0.0042) ? 0 : r2(Math.min(total, 1999999) * 0.0042 - base);
+    const t2 = r2(total > 4999999 ? 3000000 * 0.0015 : (total < 2000000 ? 0 : (total - 1999999) * 0.0015));
+    const t3 = r2(Math.max(0, Math.min(total, 26999999) - 4999999) * 0.0005);
+    const caps = [
+      ["Dues cap adjustment — $27,000,000 to $39,999,999", total >= 27000000 ? 100 : 0],
+      ["Dues cap adjustment — $40,000,000 to $59,999,999", total >= 40000000 ? 3000 : 0],
+      ["Dues cap adjustment — $60,000,000 to $79,999,999", total >= 60000000 ? 3000 : 0],
+      ["Dues cap adjustment — over $80,000,000", total >= 80000000 ? 5000 : 0]
+    ];
+    const gross = r2(base + t1 + t2 + t3 + caps.reduce((s, c) => s + c[1], 0));
+    const cadres = (this.state.cadreLeadership ? 300 : 0) + (this.state.cadreHR ? 300 : 0) + (this.state.cadreNurse ? 300 : 0);
+    const beforeCadres = np ? gross : Math.max(1500, r2(gross * 0.75));
+    const totalDues = r2(beforeCadres + cadres);
+    return { total, np, base, t1, t2, t3, caps, gross, cadres, beforeCadres, totalDues,
+      early: r2(beforeCadres * 0.98 + cadres), quarterly: r2(totalDues / 4), monthly: r2(totalDues / 12) };
+  }
+
+  tierLabel(c) {
+    if (c.total >= 5000000) return "Tier 3 — $5,000,000 and over";
+    if (c.total >= 2000000) return "Tier 2 — $2,000,000 to $4,999,999";
+    if (c.t1 > 0) return "Tier 1 — up to $1,999,999 at 0.420%";
+    return "Tier 0 — minimum dues (" + money(c.base) + ")";
+  }
+
+  breakdown(c) {
+    const out = [["Tier 0 — minimum dues", c.base]];
+    out.push(["Tier 1 — up to $1,999,999 × 0.420%", c.t1]);
+    out.push(["Tier 2 — $2,000,000 to $4,999,999 × 0.150%", c.t2]);
+    out.push(["Tier 3 — over $5,000,000 × 0.050%", c.t3]);
+    c.caps.forEach(cp => { if (cp[1]) out.push([cp[0], cp[1]]); });
+    if (!c.np) out.push(["For-profit adjustment — 75% of dues subtotal (" + money(c.gross) + ")", c.beforeCadres - c.gross]);
+    if (this.state.cadreLeadership) out.push(["Leadership cadre membership", 300]);
+    if (this.state.cadreHR) out.push(["HR cadre membership", 300]);
+    if (this.state.cadreNurse) out.push(["Nurse cadre membership", 300]);
+    return out.map(x => ({ label: x[0], amount: money(x[1]) }));
+  }
+
+  summary(c) {
+    const f = this.state.f;
+    const dash = v => (v && String(v).trim()) ? v : "—";
+    const cadres = [this.state.cadreLeadership && "Leadership", this.state.cadreHR && "HR", this.state.cadreNurse && "Nurse"].filter(Boolean);
+    const addr = [f.address, [f.city, f.state].filter(Boolean).join(", "), f.zip].filter(Boolean).join(" · ");
+    return [
+      { k: "Agency", v: dash(f.agencyName) },
+      { k: "Membership type", v: this.state.orgType },
+      { k: "Address", v: dash(addr) },
+      { k: "Contact", v: dash([f.contactName, f.contactTitle].filter(Boolean).join(", ")) },
+      { k: "Email", v: dash(f.contactEmail) },
+      { k: "Phone", v: dash(f.contactPhone) },
+      { k: "Billing email", v: dash(f.billingEmail) },
+      { k: "Total reported revenue", v: money(c.total) },
+      { k: "Employees / DSPs", v: dash([f.employees, f.dsps].filter(Boolean).join(" / ")) },
+      { k: "People supported", v: dash(f.peopleSupported) },
+      { k: "Sites", v: dash(f.sites) },
+      { k: "Counties served", v: dash(f.counties) },
+      { k: "Cadres", v: cadres.length ? cadres.join(", ") : "None" },
+      { k: "Payment schedule", v: this.state.schedule },
+      { k: "Payment method", v: this.state.method },
+      { k: "Notes", v: dash(f.notes) }
+    ];
+  }
+
+  plainText(c) {
+    const lines = [];
+    lines.push((this.props.fiscalYear || "2026-27") + " ORA dues calculation sheet");
+    lines.push("");
+    this.summary(c).forEach(r => lines.push(r.k + ": " + r.v));
+    lines.push("");
+    lines.push("REVENUE BY SERVICE ELEMENT");
+    this.rows().forEach(r => {
+      const v = digits(this.state.rev[r[0]]);
+      if (v) lines.push(r[0] + " " + r[1] + ": " + money(v));
+    });
+    lines.push("Total all funding sources: " + money(c.total));
+    lines.push("");
+    lines.push("DUES BREAKDOWN");
+    this.breakdown(c).forEach(b => lines.push(b.label + ": " + b.amount));
+    lines.push("TOTAL DUES TO PAY: " + money(c.totalDues));
+    lines.push("If paid in full by " + (this.props.discountDeadline || "August 31, 2026") + " (2% discount): " + money(c.early));
+    lines.push("Quarterly installments: 4 × " + money(c.quarterly));
+    lines.push("Monthly installments: 12 × " + money(c.monthly));
+    lines.push("");
+    lines.push("ORA staff will review this sheet and send an invoice by email.");
+    return lines.join("\n");
+  }
+
+  set(k, v) { this.setState(s => ({ f: Object.assign({}, s.f, { [k]: v }), error: "" })); }
+
+  validate() {
+    const f = this.state.f, st = this.state.step;
+    if (st === 1 && !f.agencyName.trim()) return "Please enter your agency name.";
+    if (st === 2 && !f.contactName.trim()) return "Please enter a contact name.";
+    if (st === 2 && !/.+@.+\..+/.test(f.contactEmail)) return "Please enter a valid contact email so we can send your copy.";
+    return "";
+  }
+
+  next = () => {
+    const err = this.validate();
+    if (err) { this.setState({ error: err }); return; }
+    this.setState(s => ({ step: Math.min(6, s.step + 1), error: "" }));
+  };
+  back = () => this.setState(s => ({ step: Math.max(1, s.step - 1), error: "" }));
+
+  submit = () => {
+    if (!this.state.certified) { this.setState({ error: "Please check the certification box before submitting." }); return; }
+    const now = new Date().toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" });
+    this.setState({ submitted: true, submittedAt: now, error: "" });
+    window.scrollTo(0, 0);
+  };
+
+  renderVals() {
+    const c = this.calc();
+    const f = this.state.f;
+    const st = this.state.step;
+    const recipients = this.props.recipients || "Mgoodman@oregonresource.org, cjeppesen@oregonresource.org, dedwards@oregonresource.org";
+    const fiscalYear = this.props.fiscalYear || "2026-27";
+    const deadline = this.props.discountDeadline || "August 31, 2026";
+    const body = this.plainText(c);
+    const cc = f.contactEmail ? "&cc=" + encodeURIComponent(f.contactEmail) : "";
+    const subject = fiscalYear + " ORA dues sheet — " + (f.agencyName || "member submission");
+
+    const vals = {
+      fiscalYear, discountDeadline: deadline,
+      recipientLine: recipients,
+      contactEmail: f.contactEmail || "your email",
+      agencyNameDisplay: f.agencyName || "Your agency",
+      submitted: this.state.submitted,
+      showForm: !this.state.submitted,
+      submittedAt: this.state.submittedAt,
+      certified: this.state.certified,
+      error: this.state.error,
+      copyLabel: this.state.copyLabel,
+      isNonprofit: this.state.orgType === "Non-profit",
+      isForProfit: this.state.orgType === "For-profit",
+      isAnnual: this.state.schedule === "Pay in full",
+      isQuarterly: this.state.schedule === "Pay quarterly",
+      isMonthly: this.state.schedule === "Pay monthly",
+      monthlyFmt: money(c.monthly),
+      installmentsTitle: this.state.schedule === "Pay monthly" ? "Monthly installment schedule" : "Quarterly installment schedule",
+      cadreLeadership: this.state.cadreLeadership,
+      cadreHR: this.state.cadreHR,
+      cadreNurse: this.state.cadreNurse,
+      stepNumber: st,
+      canGoBack: st > 1,
+      atStart: st === 1,
+      showNext: st < 6,
+      s1: st === 1, s2: st === 2, s3: st === 3, s4: st === 4, s5: st === 5, s6: st === 6,
+      totalRevenueFmt: money(c.total),
+      totalDuesFmt: money(c.totalDues),
+      earlyTotalFmt: money(c.early),
+      quarterlyFmt: money(c.quarterly),
+      tierLabel: this.tierLabel(c),
+      breakdown: this.breakdown(c),
+      summaryRows: this.summary(c),
+      mailtoHref: "mailto:" + recipients.replace(/\s+/g, "") + "?subject=" + encodeURIComponent(subject) + cc + "&body=" + encodeURIComponent(body),
+      stepPills: ["Organization", "Contact", "Revenue", "Counts", "Payment", "Review"].map((label, i) => ({
+        label, bar: i + 1 <= st ? "#F89A1C" : "#E6E1D4", fg: i + 1 === st ? "#16150E" : "#A9A393"
+      })),
+      revRows: this.rows().map(r => ({
+        code: r[0], label: r[1], value: this.state.rev[r[0]] || "",
+        onChange: e => { const v = e.target.value; this.setState(s => ({ rev: Object.assign({}, s.rev, { [r[0]]: v }) })); }
+      })),
+      reportedRows: this.rows().filter(r => digits(this.state.rev[r[0]]) > 0)
+        .map(r => ({ code: r[0], label: r[1], amount: money(digits(this.state.rev[r[0]])) })),
+      methodRows: METHODS.map(m => ({ label: m, on: this.state.method === m, onClick: () => this.setState({ method: m }) })),
+      installments: (this.state.schedule === "Pay monthly" ? MONTHLY_DATES : QUARTERLY_DATES)
+        .map(d => ({ label: "Amount due by " + d, amount: money(this.state.schedule === "Pay monthly" ? c.monthly : c.quarterly) })),
+      onTypeNonprofit: () => this.setState({ orgType: "Non-profit" }),
+      onTypeForProfit: () => this.setState({ orgType: "For-profit" }),
+      onScheduleAnnual: () => this.setState({ schedule: "Pay in full" }),
+      onScheduleQuarterly: () => this.setState({ schedule: "Pay quarterly" }),
+      onScheduleMonthly: () => this.setState({ schedule: "Pay monthly" }),
+      onCadreLeadership: () => this.setState(s => ({ cadreLeadership: !s.cadreLeadership })),
+      onCadreHR: () => this.setState(s => ({ cadreHR: !s.cadreHR })),
+      onCadreNurse: () => this.setState(s => ({ cadreNurse: !s.cadreNurse })),
+      onCertify: () => this.setState(s => ({ certified: !s.certified, error: "" })),
+      onNext: this.next,
+      onBack: this.back,
+      onSubmit: this.submit,
+      onPrint: () => window.print(),
+      onRestart: () => this.setState({ submitted: false, step: 1, certified: false, rev: {}, f: TEXT_FIELDS.reduce((o, k) => { o[k] = ""; return o; }, {}) }),
+      onCopy: () => {
+        const t = this.plainText(c);
+        if (navigator.clipboard) navigator.clipboard.writeText(t);
+        this.setState({ copyLabel: "Copied" });
+        setTimeout(() => this.setState({ copyLabel: "Copy as text" }), 1800);
+      }
+    };
+    TEXT_FIELDS.forEach(k => {
+      vals[k] = f[k];
+      vals["on" + cap(k)] = e => this.set(k, e.target.value);
+    });
+    return vals;
+  }
+}
+
+</script>
+</body>
+</html>
