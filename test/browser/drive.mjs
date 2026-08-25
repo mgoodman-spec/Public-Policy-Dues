@@ -225,17 +225,22 @@ check('the receipt prints', printed.receipt, true);
 check('the mobile total bar never prints', printed.bar !== true, true);
 await page.emulateMedia({ media: 'screen' });
 
-/* Print isolation hides the surrounding page, then puts it back. */
+/* Print isolation hides the surrounding page, then puts it back. The page
+   itself is bare, so stand in for a host theme's markup here. */
 const isolation = await page.evaluate(() => {
   const host = document.querySelector('ora-dues-widget');
-  const chrome = document.querySelector('.host-chrome');
+  const chrome = document.createElement('div');
+  chrome.textContent = 'stand-in for the host theme';
+  document.body.prepend(chrome);
   let during = null;
   const originalPrint = window.print;
   window.print = () => { during = getComputedStyle(chrome).display; };
   host.widget.print();
   window.print = originalPrint;
   window.dispatchEvent(new Event('afterprint'));
-  return { during, after: getComputedStyle(chrome).display };
+  const after = getComputedStyle(chrome).display;
+  chrome.remove();
+  return { during, after };
 });
 check('the host page chrome is hidden while printing', isolation.during, 'none');
 check('and restored afterwards', isolation.after, 'block');

@@ -10,33 +10,61 @@ email-ready copy addressed to the ORA team.
 Intended placement: embedded in a page on oregonresource.org.
 
 ```
-npm run build     # regenerate dist/ from src/
-npm test          # 30 unit tests, no dependencies
-npm run serve     # then open http://localhost:8000
+npm run build     # regenerate index.html, embed-snippet.html and dist/
+npm test          # 32 unit tests, no dependencies
 ```
 
 ---
 
-## Embedding it
+## Taking it and using it
 
-The build is one self-contained file with no dependencies and no toolchain.
-Upload `dist/ora-dues-widget.js` and `assets/ora-logo.png`, then:
+**`index.html` is the page.** One file, 79 kB, nothing external — the script and
+the logo are inlined. Open it by double-clicking, upload it anywhere, or serve
+it as a page in its own right. It needs no web server, no build step and no
+other file from this repo.
+
+Three ways to put it on oregonresource.org, in order of how little there is to
+think about:
+
+**1. Paste it in.** Open `embed-snippet.html`, copy the whole thing, and paste
+it into a WordPress **Custom HTML** block, a Squarespace code block, or any
+"embed HTML" field. It's the same self-contained widget as a fragment — no
+doctype, no `<head>` — so it drops into an existing page cleanly.
+
+**2. Upload the page and iframe it.** Put `index.html` somewhere on the site and
+point an iframe at it:
+
+```html
+<iframe src="/ora-dues/index.html" title="ORA dues calculation sheet"
+        style="width:100%;height:1400px;border:0"></iframe>
+```
+
+Give it generous height — the sheet is tall, and an iframe won't grow itself.
+
+**3. Script tag.** For a page you already maintain, upload
+`dist/ora-dues-widget.js` and `assets/ora-logo.png` and write:
 
 ```html
 <script src="/ora-dues/ora-dues-widget.js"></script>
 <ora-dues-widget logo-src="/ora-dues/ora-logo.png"></ora-dues-widget>
 ```
 
-That is the whole embed. It works in a WordPress **Custom HTML** block, a
-Squarespace code block, or plain HTML. `examples/wordpress-shortcode.php` wraps
-it in a `[ora_dues_sheet]` shortcode if a shortcode is preferred, and
-`examples/embed.html` is a bare page to copy from.
+Two files instead of one, but the script caches across page loads and the logo
+stays a real image. `examples/wordpress-shortcode.php` wraps this route in an
+`[ora_dues_sheet]` shortcode.
 
-The widget renders into a **shadow root**, so the host theme's CSS cannot reach
-in and restyle it and its own CSS cannot leak out. That is the main reason to
-prefer this over pasting the markup into a page: association sites accumulate
-theme CSS, and a form that quietly reflows a year from now is worse than one
-that never matched the theme at all.
+Whichever route you take, the widget renders into a **shadow root**: the host
+theme's CSS cannot reach in and restyle it, and its own CSS cannot leak out.
+That matters more than it sounds — association sites accumulate theme CSS, and a
+form that quietly reflows a year from now is worse than one that never matched
+the theme in the first place.
+
+### The one external request
+
+The widget asks Google Fonts for Carlito, the metric-compatible stand-in for
+Calibri. If that request is blocked or fails, the page falls back to Calibri,
+then Segoe UI, then the system sans — it degrades quietly and nothing breaks.
+Add `load-fonts="false"` to skip the request entirely.
 
 ### Options
 
@@ -47,7 +75,7 @@ Set them as attributes, or as camelCase keys to `ORADuesWidget.mount(el, {...})`
 | `fiscal-year-start-year` | `2026` | **The annual rollover switch.** See below. |
 | `fiscal-year-start-month` | `8` | Month the fiscal year opens, 1-indexed. |
 | `recipients` | the three ORA addresses | Comma-separated; who receives a completed sheet. |
-| `logo-src` | `assets/ora-logo.png` | Path to the logo, relative to the host page. Omit or set empty for no logo. |
+| `logo-src` | `assets/ora-logo.png` | Path to the logo, relative to the host page. Already set to an inlined copy in `index.html` and the snippet. Set empty for no logo. |
 | `submit-endpoint` | none | Optional server transport — see [Email delivery](#email-delivery). |
 | `load-fonts` | `true` | Set `false` to skip the Google Fonts request for Carlito. |
 | `isolate-print` | `true` | Set `false` to print the host page as-is rather than just the receipt. |
@@ -95,11 +123,14 @@ it) and is pinned by a test so a future refactor cannot quietly "fix" it.
 npm test
 ```
 
-30 tests covering the handoff's seven published vectors, every tier and cap
+32 tests covering the handoff's seven published vectors, every tier and cap
 boundary, the for-profit floor, the cadre rules, permissive input parsing, and
 the derived dates. Two of them assert against **values Excel itself computed
 and cached inside the workbook files** — the closest thing to ground truth
-available. There is also a guard that fails if `dist/` has drifted from `src/`.
+available. There are also guards that fail if any committed build output has drifted from
+`src/`, and that check `index.html` and `embed-snippet.html` really are
+self-contained — no `src` or `href` pointing at a file that would have to be
+uploaded alongside.
 
 Optional browser checks, needing Playwright (`npm i -D playwright && npx
 playwright install chromium`):
@@ -140,7 +171,9 @@ leap years included. Nothing else needs editing for a date change.
 2. **The service-element list**, in `SERVICE_ELEMENTS` in the same file. Codes
    get added and retired — confirm it against the current workbooks.
 
-Then `npm run build`, `npm test`, and redeploy `dist/`.
+Then `npm run build`, `npm test`, and re-take `index.html` (or re-paste
+`embed-snippet.html`). The page title and the reporting-year copy update
+themselves from the same config value.
 
 To read a new workbook's formulas without opening Excel, note that an `.xlsx`
 is a zip:
@@ -234,12 +267,13 @@ The prototype was desktop-only. Two breakpoints now:
 | `src/config.js` | Defaults and the fiscal-year date derivation. |
 | `src/widget.js` | The six-step wizard, the receipt, and the export. |
 | `src/styles.js` | The stylesheet, as a string for the shadow root. |
-| `dist/ora-dues-widget.js` | Built bundle — the embeddable artifact. Generated; don't edit. |
-| `scripts/build.mjs` | The bundler. Zero dependencies. |
+| **`index.html`** | **The page. Self-contained — take this one.** Generated; don't edit. |
+| `embed-snippet.html` | The same widget as a paste-ready fragment. Generated; don't edit. |
+| `dist/ora-dues-widget.js` | The script on its own, for the script-tag route. Generated; don't edit. |
+| `scripts/build.mjs` | The build. Zero dependencies. |
 | `test/*.test.mjs` | Unit tests (`npm test`). |
 | `test/browser/` | Browser walkthrough and a11y checks (needs Playwright). |
-| `index.html` | Demo page, framed with stand-in site chrome. |
-| `examples/` | Minimal embed and a WordPress shortcode. |
+| `examples/wordpress-shortcode.php` | Optional `[ora_dues_sheet]` shortcode. |
 | `design/HANDOFF.md` | The original handoff spec. |
 | `design/Dues Calculation Widget.dc.html` | The original prototype, for reference. |
 | `design/colors_and_type.css` | The ORA design system's token stylesheet. |
@@ -254,8 +288,8 @@ bundle. The file here was extracted from the logo embedded in the workbooks
 "Over 50 Years" lockup and centered on a transparent square canvas at its native
 158×158 — no upscaling, recoloring, rotating or stretching. It renders cleanly at
 64×64 on high-density displays. `assets/ora-logo-lockup.png` is the untouched
-full lockup. **If ORA has the official square file, drop it in over
-`ora-logo.png`** — nothing else needs to change.
+full lockup. **If ORA has the official square file, drop it in over `ora-logo.png`** and run
+`npm run build` — it gets inlined into the page and the snippet automatically.
 
 ---
 

@@ -8,8 +8,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "check": "npm run build && npm test",
-    "test:browser": "node test/browser/drive.mjs && node test/browser/a11y.mjs",
-    "serve": "python3 -m http.server 8000"
+    "test:browser": "node test/browser/drive.mjs && node test/browser/a11y.mjs"
   },
   "license": "UNLICENSED"
 }
