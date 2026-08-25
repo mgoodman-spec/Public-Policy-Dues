@@ -1,0 +1,15 @@
+{
+  "name": "ora-dues-widget",
+  "version": "1.0.0",
+  "description": "ORA member dues calculation sheet — a six-step widget that replaces the two annual Excel workbooks.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test",
+    "test:browser": "node test/browser/drive.mjs && node test/browser/a11y.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "UNLICENSED"
+}

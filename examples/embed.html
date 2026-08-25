@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dues sheet — minimal embed</title>
+</head>
+<body>
+
+<!-- The smallest possible embed: one script, one tag.
+     Adjust the two paths to wherever the files are uploaded. -->
+<script src="/ora-dues/ora-dues-widget.js"></script>
+<ora-dues-widget logo-src="/ora-dues/ora-logo.png"></ora-dues-widget>
+
+<!--
+  Everything is optional and can be set per-embed:
+
+  <ora-dues-widget
+    fiscal-year-start-year="2027"
+    recipients="Mgoodman@oregonresource.org, cjeppesen@oregonresource.org"
+    logo-src="/ora-dues/ora-logo.png"
+    submit-endpoint="/wp-json/ora/v1/dues"
+    load-fonts="false"></ora-dues-widget>
+
+  Or mount it from script, which takes the same options as camelCase keys:
+
+  <div id="dues"></div>
+  <script>
+    ORADuesWidget.mount('#dues', {
+      fiscalYearStartYear: 2027,
+      contact: { name: 'Marcos Goodman', email: 'Mgoodman@oregonresource.org' }
+    });
+  </script>
+-->
+
+</body>
+</html>

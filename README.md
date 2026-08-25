@@ -1,0 +1,276 @@
+# ORA dues calculation widget
+
+A step-by-step web version of the Oregon Resource Association's annual dues
+calculation sheet. It replaces the two member-facing Excel workbooks — 
+`Non Profit dues calculation sheet 26-27.xlsx` and
+`For Profit Dues Calculation Form 26-27.xlsx` — with a six-step form that
+computes dues from the same formulas, then produces a printable sheet and an
+email-ready copy addressed to the ORA team.
+
+Intended placement: embedded in a page on oregonresource.org.
+
+```
+npm run build     # regenerate dist/ from src/
+npm test          # 30 unit tests, no dependencies
+npm run serve     # then open http://localhost:8000
+```
+
+---
+
+## Embedding it
+
+The build is one self-contained file with no dependencies and no toolchain.
+Upload `dist/ora-dues-widget.js` and `assets/ora-logo.png`, then:
+
+```html
+<script src="/ora-dues/ora-dues-widget.js"></script>
+<ora-dues-widget logo-src="/ora-dues/ora-logo.png"></ora-dues-widget>
+```
+
+That is the whole embed. It works in a WordPress **Custom HTML** block, a
+Squarespace code block, or plain HTML. `examples/wordpress-shortcode.php` wraps
+it in a `[ora_dues_sheet]` shortcode if a shortcode is preferred, and
+`examples/embed.html` is a bare page to copy from.
+
+The widget renders into a **shadow root**, so the host theme's CSS cannot reach
+in and restyle it and its own CSS cannot leak out. That is the main reason to
+prefer this over pasting the markup into a page: association sites accumulate
+theme CSS, and a form that quietly reflows a year from now is worse than one
+that never matched the theme at all.
+
+### Options
+
+Set them as attributes, or as camelCase keys to `ORADuesWidget.mount(el, {...})`.
+
+| Attribute | Default | What it does |
+|---|---|---|
+| `fiscal-year-start-year` | `2026` | **The annual rollover switch.** See below. |
+| `fiscal-year-start-month` | `8` | Month the fiscal year opens, 1-indexed. |
+| `recipients` | the three ORA addresses | Comma-separated; who receives a completed sheet. |
+| `logo-src` | `assets/ora-logo.png` | Path to the logo, relative to the host page. Omit or set empty for no logo. |
+| `submit-endpoint` | none | Optional server transport — see [Email delivery](#email-delivery). |
+| `load-fonts` | `true` | Set `false` to skip the Google Fonts request for Carlito. |
+| `isolate-print` | `true` | Set `false` to print the host page as-is rather than just the receipt. |
+
+`fiscal-year`, `discount-deadline`, `recipients` and the contact block can each
+be overridden explicitly too, but they are derived by default and rarely need to be.
+
+---
+
+## The dues formula
+
+`src/dues.js` is the authoritative implementation. Every branch carries a
+comment naming the workbook cell it came from, so a revised workbook can be
+diffed against it line by line.
+
+```
+base            $750 non-profit · $1,500 for-profit
+Tier 1          revenue up to $1,999,999 at 0.420%, less the base already charged
+                (nothing below break-even: $178,572 non-profit · $357,143 for-profit)
+Tier 2          the $2,000,000–$4,999,999 band at 0.150%   (caps at $4,500)
+Tier 3          revenue above $5,000,000 at 0.050%, counted to $26,999,999 (caps at $11,000)
+cap adjustments cumulative step-ups: +$100 at $27M, +$3,000 at $40M, +$3,000 at $60M, +$5,000 at $80M
+for-profit      pays 75% of that subtotal, never less than $1,500
+cadres          $300 each, added after the 75% adjustment, never discounted
+early payment   2% off the dues only — cadre fees stay whole
+```
+
+Maximum possible dues: **$35,000** non-profit, **$26,250** for-profit.
+
+For-profit sheets omit **DD 45** and **DD 143**. A figure typed into either
+row is kept in state when a member switches membership type — so switching back
+restores it — but excluded from the total while hidden.
+
+### One edge worth knowing
+
+At exactly break-even revenue, Tier 1 contributes **$0.00**, not a fraction of a
+cent: a non-profit reporting $178,572 owes 178572 × 0.0042 = $750.0024, which
+rounds to the $750 minimum. The member pays the minimum and the panel says
+"Tier 0". This matches the workbooks (`CEILING` opens the gate, `ROUND` closes
+it) and is pinned by a test so a future refactor cannot quietly "fix" it.
+
+### Testing the math
+
+```
+npm test
+```
+
+30 tests covering the handoff's seven published vectors, every tier and cap
+boundary, the for-profit floor, the cadre rules, permissive input parsing, and
+the derived dates. Two of them assert against **values Excel itself computed
+and cached inside the workbook files** — the closest thing to ground truth
+available. There is also a guard that fails if `dist/` has drifted from `src/`.
+
+Optional browser checks, needing Playwright (`npm i -D playwright && npx
+playwright install chromium`):
+
+```
+npm run test:browser
+```
+
+`test/browser/drive.mjs` walks all six steps, both membership types, the
+validation gates, the receipt, the mailto export and the mobile layout — 88
+assertions, with the on-screen figures checked against `src/dues.js` rather
+than against hardcoded numbers. `test/browser/a11y.mjs` covers the keyboard
+and screen-reader behaviour (22 assertions). Pass a directory to `drive.mjs`
+to save screenshots.
+
+---
+
+## Annual rollover
+
+The handoff hardcoded the fiscal year, the discount deadline and sixteen
+installment dates. All of them are really one fact, so there is one thing to
+change each year:
+
+```html
+<ora-dues-widget fiscal-year-start-year="2027"></ora-dues-widget>
+```
+
+That single value produces the year label (`2027-28`), the year members report
+revenue for (`2026-27`), the discount deadline (`August 31, 2027`), the four
+quarterly dates and the twelve monthly dates — each the last day of its month,
+leap years included. Nothing else needs editing for a date change.
+
+**What still needs a human each year:**
+
+1. **Rates**, if ORA revises them. They live in `RATES` at the top of
+   `src/dues.js`; the new workbook is the spec. Diff its cell formulas against
+   the comments in `calculate()`.
+2. **The service-element list**, in `SERVICE_ELEMENTS` in the same file. Codes
+   get added and retired — confirm it against the current workbooks.
+
+Then `npm run build`, `npm test`, and redeploy `dist/`.
+
+To read a new workbook's formulas without opening Excel, note that an `.xlsx`
+is a zip:
+
+```
+unzip -p "source_sheets/Non Profit dues calculation sheet 26-27.xlsx" xl/worksheets/sheet1.xml
+```
+
+---
+
+## Email delivery
+
+**This remains the one unfinished piece, and the widget is honest about it.**
+
+There is no server here to send mail from, so the default path is a `mailto:`
+link that opens the member's own mail client pre-filled — addressed to the three
+ORA addresses, copied to the member, with the whole sheet as plain text in the
+body. The completed view says so in as many words: *"We haven't received
+anything until you do."*
+
+If you add a server, point the widget at it:
+
+```html
+<ora-dues-widget submit-endpoint="/wp-json/ora/v1/dues"></ora-dues-widget>
+```
+
+With an endpoint configured the widget POSTs the whole sheet as JSON on
+**Finish and review**, and the completed-view copy changes to a confirmation
+("Thank you — we have your sheet.") with the mailto button removed. If the
+request fails it falls back to the mailto panel and says why, so a member is
+never left thinking a sheet arrived when it did not. **The copy is wired to
+what actually happened — keep it that way.**
+
+The POST body carries the organization details, the per-element revenue, the
+full dues breakdown, the member's certification, the plain-text rendering, and
+a `honeypot` field. That field is invisible to members; if it arrives non-empty,
+a bot filled it in and the server should drop the submission. The endpoint is
+public and unauthenticated, so it needs that check plus rate limiting.
+
+Recommended server behaviour: email the three ORA addresses with the member
+CC'd, append a row to a spreadsheet or table so staff have a queryable record,
+and keep the print and mailto paths as fallbacks for members behind restrictive
+networks. Staff then review and issue the invoice by email, which is the process
+the UI already describes.
+
+One privacy note carried over from the handoff: the mailto path puts revenue
+figures in the member's own sent-mail folder. A server POST avoids that.
+
+---
+
+## Accessibility
+
+Target is WCAG 2.2 AA.
+
+The prototype drew its radios and checkboxes as `<button>` elements with visual
+glyphs. Here they are **real `<input type="radio">` and `<input
+type="checkbox">` elements**, styled directly with `appearance: none` — so
+arrow keys move within a radio group, Space toggles a checkbox, and screen
+readers get the semantics without a line of ARIA. Radio and checkbox groups are
+`<fieldset>`/`<legend>`; every input has a real `<label>`; the revenue rows'
+labels include the service-element code for screen readers while the visible
+code stays decorative.
+
+Also: the step rail is an ordered list with `aria-current="step"`; the error
+banner is `role="alert"` and moves focus to the field at fault; navigation moves
+focus to the new step's heading; the running total is mirrored in a polite live
+region that waits until typing stops, so it does not talk over the member;
+hit targets are all at least 44px; `prefers-reduced-motion` is honored (there
+is no motion to speak of by design).
+
+---
+
+## Responsive
+
+The prototype was desktop-only. Two breakpoints now:
+
+- **≤ 900px** — one column. The card comes first so a member can start filling
+  it in immediately, a compact running total sticks to the bottom of the
+  viewport so the figure stays visible while typing revenue, and the full
+  detail panel moves below the card to be read rather than watched.
+- **≤ 620px** — paired field grids stack, revenue rows put the amount beneath
+  the label, and the summary list stacks key over value.
+
+---
+
+## What's in here
+
+| Path | What it is |
+|---|---|
+| `src/dues.js` | The dues math. Pure, no DOM. **The part to be careful with.** |
+| `src/config.js` | Defaults and the fiscal-year date derivation. |
+| `src/widget.js` | The six-step wizard, the receipt, and the export. |
+| `src/styles.js` | The stylesheet, as a string for the shadow root. |
+| `dist/ora-dues-widget.js` | Built bundle — the embeddable artifact. Generated; don't edit. |
+| `scripts/build.mjs` | The bundler. Zero dependencies. |
+| `test/*.test.mjs` | Unit tests (`npm test`). |
+| `test/browser/` | Browser walkthrough and a11y checks (needs Playwright). |
+| `index.html` | Demo page, framed with stand-in site chrome. |
+| `examples/` | Minimal embed and a WordPress shortcode. |
+| `design/HANDOFF.md` | The original handoff spec. |
+| `design/Dues Calculation Widget.dc.html` | The original prototype, for reference. |
+| `design/colors_and_type.css` | The ORA design system's token stylesheet. |
+| `source_sheets/*.xlsx` | The two workbooks this replaces — the source of truth for the math. |
+| `assets/ora-logo.png` | The ORA mark, rendered at 64×64. |
+
+### About the logo
+
+The handoff referenced a 576×576 square `assets/ora-logo.png` that wasn't in the
+bundle. The file here was extracted from the logo embedded in the workbooks
+(`xl/media/image1.png`): the ORA-on-Oregon-outline mark, isolated from the
+"Over 50 Years" lockup and centered on a transparent square canvas at its native
+158×158 — no upscaling, recoloring, rotating or stretching. It renders cleanly at
+64×64 on high-density displays. `assets/ora-logo-lockup.png` is the untouched
+full lockup. **If ORA has the official square file, drop it in over
+`ora-logo.png`** — nothing else needs to change.
+
+---
+
+## Notes on the port
+
+- The math was ported verbatim and verified against the workbooks; no rates or
+  thresholds were changed.
+- Two small prototype bugs were fixed in passing. Negative amounts rendered as
+  `$-1,050.00` (the for-profit adjustment is the only negative figure shown);
+  they now render as `-$1,050.00`. And the error banner only existed inside step
+  6, so the step 1 and step 2 validation messages could never appear; the banner
+  now lives in the card on every step.
+- Progress is deliberately **not** persisted — no `localStorage`, per the
+  member's decision recorded in the handoff. Revenue figures are sensitive; if
+  partial saves are ever wanted, that is the thing to weigh.
+- Everything derived — totals, tiers, breakdown, summary rows, installments, the
+  mailto href, the plain-text export — is recomputed from state on render.
+  Nothing derived is stored. Keep it that way.
